@@ -4689,9 +4689,196 @@
    ],
    "store_url": "https://flydataapp.com/",
    "you_get": "7%"
+  },
+  {
+   "advertiser_id": "131829",
+   "cat": "Beauty",
+   "commission": "16%",
+   "commission_amount": 16.0,
+   "commission_type": "percent",
+   "cookie_days": 30,
+   "currency": "GBP",
+   "link_template": "https://www.awin1.com/cread.php?awinmid=131829&awinaffid=3161005&ued={SID}",
+   "name": "GirlyHB",
+   "network": "awin",
+   "regions": [
+    "GB"
+   ],
+   "store_url": "https://girlyhb.com/",
+   "you_get": "11.2%"
+  },
+  {
+   "advertiser_id": "131860",
+   "cat": "Fashion",
+   "commission": "5%",
+   "commission_amount": 5.0,
+   "commission_type": "percent",
+   "cookie_days": 30,
+   "currency": "USD",
+   "link_template": "https://www.awin1.com/cread.php?awinmid=131860&awinaffid=3161005&ued={SID}",
+   "name": "ROADS Daily Socks",
+   "network": "awin",
+   "regions": [
+    "US"
+   ],
+   "store_url": "https://roadsdaily.com/",
+   "you_get": "3.5%"
+  },
+  {
+   "advertiser_id": "131867",
+   "cat": "Pets",
+   "commission": "20%",
+   "commission_amount": 20.0,
+   "commission_type": "percent",
+   "cookie_days": 30,
+   "currency": "USD",
+   "link_template": "https://www.awin1.com/cread.php?awinmid=131867&awinaffid=3161005&ued={SID}",
+   "name": "Dogevera",
+   "network": "awin",
+   "regions": [
+    "US"
+   ],
+   "store_url": "https://dogevera.com/",
+   "you_get": "14%"
+  },
+  {
+   "advertiser_id": "131887",
+   "cat": "Services",
+   "commission": "20%",
+   "commission_amount": 20.0,
+   "commission_type": "percent",
+   "cookie_days": 30,
+   "currency": "USD",
+   "link_template": "https://www.awin1.com/cread.php?awinmid=131887&awinaffid=3161005&ued={SID}",
+   "name": "Retouch Global",
+   "network": "awin",
+   "regions": [
+    "US"
+   ],
+   "store_url": "https://re-touch.co/",
+   "you_get": "14%"
+  },
+  {
+   "advertiser_id": "131895",
+   "cat": "Sports",
+   "commission": "5%",
+   "commission_amount": 5.0,
+   "commission_type": "percent",
+   "cookie_days": 30,
+   "currency": "USD",
+   "link_template": "https://www.awin1.com/cread.php?awinmid=131895&awinaffid=3161005&ued={SID}",
+   "name": "kingsong",
+   "network": "awin",
+   "regions": [
+    "US"
+   ],
+   "store_url": "https://www.kingsong.com/",
+   "you_get": "3.5%"
+  },
+  {
+   "advertiser_id": "131908",
+   "cat": "Tech",
+   "commission": "15%",
+   "commission_amount": 15.0,
+   "commission_type": "percent",
+   "cookie_days": 30,
+   "currency": "USD",
+   "link_template": "https://www.awin1.com/cread.php?awinmid=131908&awinaffid=3161005&ued={SID}",
+   "name": "eSIM Prime",
+   "network": "awin",
+   "regions": [
+    "GLOBAL"
+   ],
+   "store_url": "https://esimprime.com/",
+   "you_get": "10.5%"
+  },
+  {
+   "advertiser_id": "131917",
+   "cat": "General",
+   "commission": "10%",
+   "commission_amount": 10.0,
+   "commission_type": "percent",
+   "cookie_days": 30,
+   "currency": "USD",
+   "link_template": "https://www.awin1.com/cread.php?awinmid=131917&awinaffid=3161005&ued={SID}",
+   "name": "KINGSTONE",
+   "network": "awin",
+   "regions": [
+    "US"
+   ],
+   "store_url": "https://kingstone.com/",
+   "you_get": "7%"
+  },
+  {
+   "advertiser_id": "131929",
+   "cat": "Health",
+   "commission": "10%",
+   "commission_amount": 10.0,
+   "commission_type": "percent",
+   "cookie_days": 30,
+   "currency": "USD",
+   "link_template": "https://www.awin1.com/cread.php?awinmid=131929&awinaffid=3161005&ued={SID}",
+   "name": "RapidCore Bio",
+   "network": "awin",
+   "regions": [
+    "US"
+   ],
+   "store_url": "https://www.rapidcorebio.com/",
+   "you_get": "7%"
+  },
+  {
+   "advertiser_id": "132048",
+   "cat": "General",
+   "commission": "10%",
+   "commission_amount": 10.0,
+   "commission_type": "percent",
+   "cookie_days": 30,
+   "currency": "USD",
+   "link_template": "https://www.awin1.com/cread.php?awinmid=132048&awinaffid=3161005&ued={SID}",
+   "name": "Arrtx Global",
+   "network": "awin",
+   "regions": [
+    "US"
+   ],
+   "store_url": "https://arrtx.com/",
+   "you_get": "7%"
+  },
+  {
+   "advertiser_id": "132146",
+   "cat": "General",
+   "commission": "15%",
+   "commission_amount": 15.0,
+   "commission_type": "percent",
+   "cookie_days": 30,
+   "currency": "USD",
+   "link_template": "https://www.awin1.com/cread.php?awinmid=132146&awinaffid=3161005&ued={SID}",
+   "name": "Wholesome Grove",
+   "network": "awin",
+   "regions": [
+    "US"
+   ],
+   "store_url": "https://wholesomegrove.com/",
+   "you_get": "10.5%"
+  },
+  {
+   "advertiser_id": "7035805",
+   "cat": "Health",
+   "commission": "10%",
+   "commission_amount": 10.0,
+   "commission_type": "percent",
+   "cookie_days": 30,
+   "currency": "USD",
+   "link_template": "https://www.anrdoezrs.net/click-101932824-15829004?sid={SID}",
+   "name": "Treat My UTI",
+   "network": "cj",
+   "regions": [
+    "US"
+   ],
+   "store_url": "https://www.treatmyuti.com/",
+   "you_get": "7%"
   }
  ],
- "registry_version": 125,
+ "registry_version": 126,
  "service": "dark-money-link-service",
  "updated_at": "2026-11-29",
  "version": 2
