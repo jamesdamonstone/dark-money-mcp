@@ -4672,10 +4672,27 @@
    ],
    "store_url": "https://brndcollection.com/",
    "you_get": "4.9%"
+  },
+  {
+   "advertiser_id": "131854",
+   "cat": "Tech",
+   "commission": "10%",
+   "commission_amount": 10.0,
+   "commission_type": "percent",
+   "cookie_days": 30,
+   "currency": "USD",
+   "link_template": "https://www.awin1.com/cread.php?awinmid=131854&awinaffid=3161005&ued={SID}",
+   "name": "FlyData eSIM",
+   "network": "awin",
+   "regions": [
+    "US"
+   ],
+   "store_url": "https://flydataapp.com/",
+   "you_get": "7%"
   }
  ],
- "registry_version": 124,
+ "registry_version": 125,
  "service": "dark-money-link-service",
- "updated_at": "2026-11-26",
+ "updated_at": "2026-11-29",
  "version": 2
 }
