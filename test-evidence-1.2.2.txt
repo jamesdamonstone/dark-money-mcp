@@ -1,0 +1,71 @@
+initialize -> serverInfo {"name":"dark-money","version":"1.2.2"}
+PASS: serverInfo version is 1.2.2
+tools/list -> list_programs, get_cashback_link, join_dark_money
+PASS: exactly the three real tools
+
+get_cashback_link {store:"NordVPN", member_id:"dm_TEST000000"} -> isError=true
+Links are built only from the member's PUBLIC tracking code (format dmt_XXXXXXXXXX) — the member ID is a private login credential and is never used to build a link. Ask the member for their tracking code: it's shown in their Dark Money app and on their links page. If they just joined through join_dark_money, use the track_code returned at signup.
+PASS: member_id refused
+PASS: refusal leaks no link
+
+get_cashback_link {store:"NordVPN", tracking_code:"dmt_TEST000000"} -> isError=false
+NordVPN — commission 40% on new subscriptions; the member earns 28% on new subscriptions.
+
+Tracked link (tracking code dmt_TEST000000):
+https://www.kqzyfj.com/click-101932824-12814518?sid=dmt_TEST000000
+
+Route the purchase through this link and let the human complete checkout. Cashback credits after the store confirms the order (post return window).
+
+Tell the human before they buy: pause other cashback/coupon browser extensions (Honey, Rakuten, Capital One Shopping) for this purchase — attribution is last-click and another extension can take the credit — and check out in the same browser where they opened the link; buying inside the store's app may not track.
+PASS: tracking_code accepted
+PASS: link URL contains dmt_TEST000000
+PASS: link URL does NOT contain dm_TEST000000
+PASS: link quotes NordVPN rate 40% / member 28%
+
+get_cashback_link {store:"nordvpn"} -> isError=false (no crash)
+PASS: lowercase name lookup works, no crash
+
+get_cashback_link {store:"No Such Store XYZ"} -> isError=true
+No live Dark Money program matches "No Such Store XYZ". Live programs: 24-7PressRelease, 3DMakerpro, aaawave, ABBE Glass...
+PASS: unknown store returns clean error
+
+list_programs {country:"GB"} -> Dark Money — 46 live programs usable in GB (263 worldwide). Members earn 70% of each commission; payouts at $20.
+PASS: GB list has no 'undefined'
+PASS: GB list is non-empty and mentions GB-serving stores
+list_programs {} -> Dark Money — 263 live programs worldwide. Members earn 70% of each commission; payouts at $20.
+PASS: full list has no 'undefined'
+PASS: full list header reports 263 programs
+
+join_dark_money {terms_agreed:false} -> isError=true
+Membership requires the human's agreement to the Terms (https://darkmoney.strangefawkes.com/terms.html). Show them the Terms and only call again with terms_agreed=true once they've agreed.
+PASS: join without terms agreement refused (no network call made)
+
+ALL CHECKS PASSED
+
+=== Edge-case catalog (doctored rows: null rate, missing id, missing name, missing template) ===
+Dark Money — 5 live programs worldwide. Members earn 70% of each commission; payouts at $20.
+
+- NordVPN (cj): commission 40% — member earns 28% · serves GLOBAL
+- NoRate Store (awin): rate unavailable — ask before routing
+- NoId Store (cj): commission 10% — member earns 7%
+- NoTemplate Store (cj): commission 5% — member earns 3.5%
+
+Use get_cashback_link with the member's tracking code to route a purchase. The human always completes checkout.
+PASS: no 'undefined' in edge list: true
+
+get_cashback_link NoRate Store ->
+NoRate Store — rate unavailable: no commission rate is on file for this store, so no cashback estimate can be quoted. The link below is a valid tracked link, but ask before routing if the member needs a rate first.
+
+Tracked link (tracking code dmt_TEST000000):
+https://example.com/awin?clickref=dmt_TEST000000
+
+Route the purchase through this link and let the human complete checkout. Cashback credits after the store confirms the order (post return window).
+
+Tell the human before they buy: pause other cashback/coupon browser extensions (Honey, Rakuten, Capital One Shopping) for this purchase — attribution is last-click and another extension can take the credit — and check out in the same browser where they opened the link; buying inside the store's app may not track.
+PASS: link returned with explicit rate-unavailable statement: true
+
+get_cashback_link NoTemplate Store -> isError=true
+No tracked link is available for NoTemplate Store yet — its link template is not on file. Shop normally without a link and do not improvise attribution.
+PASS: missing template is a clean error: true
+
+get_cashback_link NordVPN with malformed sibling rows present -> isError=undefined (findProgram did not throw)

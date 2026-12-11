@@ -2,7 +2,7 @@
   "bin": {
     "dark-money-mcp": "index.js"
   },
-  "description": "Dark Money MCP server \u2014 cashback routing for AI agents. Agents route purchases through a member's tracked link; the human completes checkout and earns 70% of the commission.",
+  "description": "Dark Money MCP server — cashback routing for AI agents. Agents route purchases through a member's tracked link; the human completes checkout and earns 70% of the commission.",
   "engines": {
     "node": ">=18"
   },
@@ -31,5 +31,5 @@
     "start": "node index.js"
   },
   "type": "module",
-  "version": "1.2.1"
+  "version": "1.2.2"
 }

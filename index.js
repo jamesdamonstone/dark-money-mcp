@@ -39,11 +39,15 @@ const TRACK_CODE_RE = /^dmt_[A-Za-z0-9]{10}$/;
 function findProgram(query) {
   const q = (query || "").toString().trim().toLowerCase();
   if (!q) return null;
+  // Never throw on a catalog row with a missing field: rows lacking a string
+  // id or name simply can't match on that field.
+  const idOf = (p) => (p && typeof p.id === "string" ? p.id.toLowerCase() : "");
+  const nameOf = (p) => (p && typeof p.name === "string" ? p.name.toLowerCase() : "");
   return (
-    PROGRAMS.find((p) => p.id.toLowerCase() === q) ||
-    PROGRAMS.find((p) => p.name.toLowerCase() === q) ||
-    PROGRAMS.find((p) => p.name.toLowerCase().includes(q)) ||
-    PROGRAMS.find((p) => p.id.toLowerCase().includes(q.replace(/\s+/g, "-"))) ||
+    PROGRAMS.find((p) => idOf(p) !== "" && idOf(p) === q) ||
+    PROGRAMS.find((p) => nameOf(p) !== "" && nameOf(p) === q) ||
+    PROGRAMS.find((p) => nameOf(p) !== "" && nameOf(p).includes(q)) ||
+    PROGRAMS.find((p) => idOf(p) !== "" && idOf(p).includes(q.replace(/\s+/g, "-"))) ||
     null
   );
 }
@@ -145,13 +149,20 @@ async function callTool(name, args = {}) {
       !country ||
       (p.regions || []).includes(country) ||
       (p.regions || []).includes("GLOBAL");
-    const list = PROGRAMS.filter(serves);
+    // Rows without a usable name can't be routed to and are not listed.
+    const list = PROGRAMS.filter(serves).filter(
+      (p) => p && typeof p.name === "string" && p.name.trim() !== ""
+    );
     const lines = list.map((p) => {
       const tag =
         p.regions && !(p.regions.length === 1 && p.regions[0] === "US")
           ? ` · serves ${p.regions.join(", ")}`
           : "";
-      return `- ${p.name} (${p.network}): commission ${p.commission} ${p.note} — member earns ${p.member_earns}${tag}`;
+      // Never print "undefined": a program with no rate on file says so.
+      const rate = p.commission
+        ? `commission ${p.commission} — member earns ${p.member_earns || "70% of the commission"}`
+        : "rate unavailable — ask before routing";
+      return `- ${p.name} (${p.network || "network n/a"}): ${rate}${tag}`;
     });
     const scope = country
       ? `${list.length} live programs usable in ${country} (${PROGRAMS.length} worldwide)`
@@ -184,11 +195,22 @@ async function callTool(name, args = {}) {
       const names = PROGRAMS.map((p) => p.name).join(", ");
       return textResult(`No live Dark Money program matches "${args.store}". Live programs: ${names}.`, true);
     }
+    if (typeof program.link_template !== "string" || !program.link_template.includes("{SID}")) {
+      return textResult(
+        `No tracked link is available for ${program.name} yet — its link template is not on file. Shop normally without a link and do not improvise attribution.`,
+        true
+      );
+    }
     // The SID in the link is the public tracking code, never the member ID.
     const sid = givenCode;
     const url = program.link_template.replace("{SID}", sid);
+    // Never quote a rate we don't have: with no rate on file, return the
+    // link but say plainly that no estimate can be quoted.
+    const rateLine = program.commission
+      ? `${program.name} — commission ${program.commission}; the member earns ${program.member_earns || "70% of the commission"}.`
+      : `${program.name} — rate unavailable: no commission rate is on file for this store, so no cashback estimate can be quoted. The link below is a valid tracked link, but ask before routing if the member needs a rate first.`;
     return textResult(
-      `${program.name} — commission ${program.commission} ${program.note}; the member earns ${program.member_earns}.\n\nTracked link (tracking code ${sid}):\n${url}\n\nRoute the purchase through this link and let the human complete checkout. Cashback credits after the store confirms the order (post return window).\n\nTell the human before they buy: pause other cashback/coupon browser extensions (Honey, Rakuten, Capital One Shopping) for this purchase — attribution is last-click and another extension can take the credit — and check out in the same browser where they opened the link; buying inside the store's app may not track.`
+      `${rateLine}\n\nTracked link (tracking code ${sid}):\n${url}\n\nRoute the purchase through this link and let the human complete checkout. Cashback credits after the store confirms the order (post return window).\n\nTell the human before they buy: pause other cashback/coupon browser extensions (Honey, Rakuten, Capital One Shopping) for this purchase — attribution is last-click and another extension can take the credit — and check out in the same browser where they opened the link; buying inside the store's app may not track.`
     );
   }
 
@@ -265,7 +287,7 @@ async function handle(line) {
         result: {
           protocolVersion: params?.protocolVersion || "2024-11-05",
           capabilities: { tools: {} },
-          serverInfo: { name: "dark-money", version: "1.2.1" },
+          serverInfo: { name: "dark-money", version: "1.2.2" },
         },
       });
     } else if (method === "ping") {
