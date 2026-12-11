@@ -27,26 +27,14 @@ const APP_URL = "https://darkmoney.strangefawkes.com/app.html";
 const MEMBER_ID_RE = /^dm_[A-Za-z0-9]{10}$/;
 const TRACK_CODE_RE = /^dmt_[A-Za-z0-9]{10}$/;
 
-// Member ID -> tracking code resolutions, cached for the life of the
-// process (Dec 11, 2026). Tracked links carry the member's PUBLIC tracking
-// code as their SID — never the member ID, which is a private credential
-// (it doubles as an API login). The public member payload carries the
-// tracking code; resolve once and reuse.
-const trackCodeCache = new Map();
-
-async function resolveTrackCode(memberId) {
-  if (trackCodeCache.has(memberId)) return trackCodeCache.get(memberId);
-  let code = null;
-  try {
-    const res = await fetch(`https://dark-money-api.netlify.app/api/member?id=${encodeURIComponent(memberId)}`);
-    const body = await res.json().catch(() => ({}));
-    if (body && body.ok && body.member && TRACK_CODE_RE.test(body.member.track_code || "")) {
-      code = body.member.track_code;
-    }
-  } catch { /* lookup failed — the supplied ID is the fallback */ }
-  if (code) trackCodeCache.set(memberId, code);
-  return code || memberId;
-}
+// Tracked links carry the member's PUBLIC tracking code as their SID —
+// never the member ID, which is a private credential (it doubles as an API
+// login). Links are built ONLY from a tracking code the human supplies
+// (Dec 11, 2026, tightened the same day): this server never resolves a
+// member ID to a tracking code — that would mean sending the credential
+// in a lookup URL — and never falls back to putting the member ID in a
+// link. The tracking code is shown in the member's app and on their links
+// page, and join_dark_money returns it at signup.
 
 function findProgram(query) {
   const q = (query || "").toString().trim().toLowerCase();
@@ -93,7 +81,7 @@ const TOOLS = [
       openWorldHint: false,
     },
     description:
-      "Get a Dark Money member's tracked cashback link for a store. Give the member this link (or open it for them): the purchase must go through it for the cashback to be credited to their balance. The human completes checkout — never purchase on the member's behalf. Links are built with the member's PUBLIC tracking code (format dmt_XXXXXXXXXX) as the SID: pass the member's Dark Money member ID (format dm_XXXXXXXXXX) and the server translates it to the tracking code automatically — the member ID is a private credential and never goes in a link. Or pass tracking_code directly if you already have it. If the human is not a member yet, use join_dark_money first (with their consent).",
+      "Get a Dark Money member's tracked cashback link for a store. Give the member this link (or open it for them): the purchase must go through it for the cashback to be credited to their balance. The human completes checkout — never purchase on the member's behalf. Links are built ONLY with the member's PUBLIC tracking code (format dmt_XXXXXXXXXX) as the SID — pass it as tracking_code. The member's ID (dm_XXXXXXXXXX) is a private login credential: it is never used to build a link and this tool will refuse it. The tracking code is shown in the member's app and on their links page; join_dark_money also returns it at signup. If the human is not a member yet, use join_dark_money first (with their consent).",
     inputSchema: {
       type: "object",
       properties: {
@@ -103,7 +91,7 @@ const TOOLS = [
         },
         member_id: {
           type: "string",
-          description: "The member's Dark Money ID, e.g. dm_Am5HeABD5C. Private credential — used only to resolve the public tracking code; never placed in a link.",
+          description: "The member's Dark Money ID, e.g. dm_Am5HeABD5C. Private credential — never used to build links; pass tracking_code instead.",
         },
         tracking_code: {
           type: "string",
@@ -169,22 +157,25 @@ async function callTool(name, args = {}) {
       ? `${list.length} live programs usable in ${country} (${PROGRAMS.length} worldwide)`
       : `${PROGRAMS.length} live programs worldwide`;
     return textResult(
-      `Dark Money — ${scope}. Members earn 70% of each commission; payouts at $20.\n\n${lines.join("\n")}\n\nUse get_cashback_link with the member's ID to route a purchase. The human always completes checkout.`
+      `Dark Money — ${scope}. Members earn 70% of each commission; payouts at $20.\n\n${lines.join("\n")}\n\nUse get_cashback_link with the member's tracking code to route a purchase. The human always completes checkout.`
     );
   }
 
   if (name === "get_cashback_link") {
     const givenCode = (args.tracking_code || "").toString().trim();
     const memberId = (args.member_id || "").toString().trim();
-    if (givenCode && !TRACK_CODE_RE.test(givenCode)) {
+    if (!TRACK_CODE_RE.test(givenCode)) {
+      // Links are built only from the public tracking code (Dec 11, 2026).
+      // A member ID is a private login credential: never placed in a link,
+      // never sent in a lookup URL to resolve it.
+      if (MEMBER_ID_RE.test(memberId) || /^dm_/.test(memberId) || /^dm_/.test(givenCode)) {
+        return textResult(
+          `Links are built only from the member's PUBLIC tracking code (format dmt_XXXXXXXXXX) — the member ID is a private login credential and is never used to build a link. Ask the member for their tracking code: it's shown in their Dark Money app and on their links page. If they just joined through join_dark_money, use the track_code returned at signup.`,
+          true
+        );
+      }
       return textResult(
-        `That tracking code doesn't look right (expected format dmt_XXXXXXXXXX). Omit it and pass the member_id instead — the code is resolved automatically.`,
-        true
-      );
-    }
-    if (!givenCode && !MEMBER_ID_RE.test(memberId)) {
-      return textResult(
-        `That member ID doesn't look right (expected format dm_XXXXXXXXXX). If the human isn't a member yet, join_dark_money can create a free membership with their consent.`,
+        `That tracking code doesn't look right (expected format dmt_XXXXXXXXXX). The member can find theirs in the Dark Money app or on their links page. If the human isn't a member yet, join_dark_money can create a free membership with their consent.`,
         true
       );
     }
@@ -194,7 +185,7 @@ async function callTool(name, args = {}) {
       return textResult(`No live Dark Money program matches "${args.store}". Live programs: ${names}.`, true);
     }
     // The SID in the link is the public tracking code, never the member ID.
-    const sid = givenCode || (await resolveTrackCode(memberId));
+    const sid = givenCode;
     const url = program.link_template.replace("{SID}", sid);
     return textResult(
       `${program.name} — commission ${program.commission} ${program.note}; the member earns ${program.member_earns}.\n\nTracked link (tracking code ${sid}):\n${url}\n\nRoute the purchase through this link and let the human complete checkout. Cashback credits after the store confirms the order (post return window).\n\nTell the human before they buy: pause other cashback/coupon browser extensions (Honey, Rakuten, Capital One Shopping) for this purchase — attribution is last-click and another extension can take the credit — and check out in the same browser where they opened the link; buying inside the store's app may not track.`
@@ -224,7 +215,7 @@ async function callTool(name, args = {}) {
       // The API no longer returns an existing member's ID to a join caller
       // (it doubles as a login credential). Surface the state, not an ID.
       return textResult(
-        `That email is already a Dark Money member — no new membership was created, and the existing member ID can't be looked up from here. If it's your human's email, ask them for their member ID (format dm_XXXXXXXXXX), or have them open the member app and log in: https://darkmoney.strangefawkes.com/app.html`,
+        `That email is already a Dark Money member — no new membership was created, and the existing member's identifiers can't be looked up from here. If it's your human's email, ask them for their tracking code (format dmt_XXXXXXXXXX — shown in their Dark Money app and on their links page), or have them open the member app and log in: https://darkmoney.strangefawkes.com/app.html`,
         true
       );
     }
@@ -232,7 +223,7 @@ async function callTool(name, args = {}) {
       return textResult(`Join failed: ${body.error || res.status}. Check the name and email and try again.`, true);
     }
     return textResult(
-      `Membership created — welcome to Dark Money.\n\nMember ID: ${body.member_id}\nMember app (links + balance): ${body.app_url}\n\nSave the member ID as a private credential: it is the member's Dark Money login/API credential — never put it in a link or share it publicly. Tracked links use the member's public tracking code instead, and get_cashback_link handles that automatically: pass it the member ID for any store in list_programs and it builds the link with the tracking code. Founding offer: the first 25 members to earn a confirmed commission get 100% of that commission.`
+      `Membership created — welcome to Dark Money.\n\nMember ID: ${body.member_id}\nTracking code: ${body.track_code}\nMember app (links + balance): ${body.app_url}\n\nSave the member ID as a private credential: it is the member's Dark Money login/API credential — never put it in a link or share it publicly. Tracked links use the public tracking code above: pass it to get_cashback_link as tracking_code for any store in list_programs. The member can also find their tracking code any time in the app or on their links page. Founding offer: the first 25 members to earn a confirmed commission get 100% of that commission.`
     );
   }
 
@@ -274,7 +265,7 @@ async function handle(line) {
         result: {
           protocolVersion: params?.protocolVersion || "2024-11-05",
           capabilities: { tools: {} },
-          serverInfo: { name: "dark-money", version: "1.2.0" },
+          serverInfo: { name: "dark-money", version: "1.2.1" },
         },
       });
     } else if (method === "ping") {
