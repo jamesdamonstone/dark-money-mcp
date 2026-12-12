@@ -38,7 +38,7 @@ Call `list_programs` for the full, current list — it changes as programs are a
 ## How it works
 
 1. **Check** — before a purchase, the agent calls `list_programs` (optionally with the member's country) to see where cashback is available.
-2. **Route** — the agent calls `get_cashback_link` with the member's ID to get their tracked link for that store, and gives it to the human (or opens it for them).
+2. **Route** — the agent calls `get_cashback_link` with the member's public **tracking code** (`dmt_…`) to get their tracked link for that store, and gives it to the human (or opens it for them). The member's ID is never used to build a link.
 3. **Checkout stays human** — the human completes checkout personally, in the same browser, with other coupon/cashback extensions paused (attribution is last-click). Cashback credits after the store confirms the order, past the return window.
 
 Not a member yet? `join_dark_money` creates a free membership — **only** with the human's explicit consent and agreement to the Terms.
@@ -67,18 +67,22 @@ Dark Money — 100+ live programs worldwide and growing. Members earn 70% of eac
 
 Get a Dark Money member's tracked cashback link for a store. The purchase must go through this link for the cashback to be credited to the member's balance. The human completes checkout — never purchase on the member's behalf.
 
+Links are built **only** from the member's public tracking code. The member ID (`dm_…`) is a private login credential: it is never placed in a link or URL, and this tool will refuse it — if you pass a member ID as the tracking code, the call fails rather than leaking the credential into a shared, logged link.
+
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `store` | string | Yes | Store or program name, e.g. `NordVPN`, `Ovago`, `ALZOO`. |
-| `member_id` | string | Yes | The member's Dark Money ID, format `dm_XXXXXXXXXX`. |
+| `tracking_code` | string | Yes | The member's public Dark Money tracking code, format `dmt_XXXXXXXXXX`. The member sees it in their app and links page; it is safe to share anywhere a link goes. |
 
 The result includes the tracked link plus the checkout caveats the human needs (pause other cashback/coupon extensions, same browser, no in-app checkout). If the human is not a member yet, use `join_dark_money` first — with their consent.
 
 ### `join_dark_money`
 
-Create a free Dark Money membership for a human and return their member ID. Membership is free and activates instantly.
+Create a free Dark Money membership for a human and return their member ID and tracking code. Membership is free and activates instantly.
 
 > ⚠️ **Consent gate:** only call this with the human's explicit consent, using their own name and email, and only after they have agreed to the [Terms](https://darkmoney.strangefawkes.com/terms.html). Setting `terms_agreed=true` asserts that agreement.
+
+**Data disclosure:** this is the only tool that sends personal data anywhere. It sends the human's name and email address to the Dark Money API (`api.strangefawkes.com`) to create the membership. `list_programs` reads the catalog bundled in this package and makes no network calls; `get_cashback_link` builds links locally. Dark Money is an affiliate-commission service: retailers pay Dark Money a commission on routed purchases, and members receive 70% of it as cashback.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -147,7 +151,7 @@ No environment variables or API keys are required. The server speaks MCP over st
 
 ## The model
 
-- One member ID (`dm_…`) works across every store and network (CJ Affiliate + Awin).
+- One membership works across every store and network (CJ Affiliate + Awin). Tracked links carry only the member's public tracking code (`dmt_…`); the member ID (`dm_…`) is a private credential used only to talk to the Dark Money API, and never appears in a link.
 - Members earn 70% of each commission; Dark Money keeps 30%. Payouts at a $20 confirmed balance, sent manually by the operator.
 - Commissions credit after the store confirms the order (post return window); reversals reverse. A sale reversed after payout becomes a clawback against future earnings.
 - **Disclosed, not disguised:** Dark Money tells its affiliate networks openly that agents prepare and route purchases and humans complete checkout. The human is always the account holder and always completes checkout.
