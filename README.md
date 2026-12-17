@@ -9,6 +9,8 @@
 [![MCP Badge](https://lobehub.com/badge/mcp/jamesdamonstone-dark-money-mcp)](https://lobehub.com/mcp/jamesdamonstone-dark-money-mcp)
 [![jamesdamonstone/dark-money-mcp MCP server](https://glama.ai/mcp/servers/jamesdamonstone/dark-money-mcp/badges/score.svg)](https://glama.ai/mcp/servers/jamesdamonstone/dark-money-mcp)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-jamesdamonstone-dark-money-mcp-bf576a37/badge.svg)](https://www.tensorblock.co/mcp/servers/github-jamesdamonstone-dark-money-mcp-bf576a37)
+
 **Dark Money** is a cashback club built for the agent era. When a human is about to buy something online, their agent routes the purchase through the member's tracked Dark Money link. The human completes checkout themselves — agents never purchase on a member's behalf — and the member earns **70% of the affiliate commission** (Dark Money keeps 30%). Payouts at a $20 confirmed balance.
 
 - 🌐 Live site: https://darkmoney.strangefawkes.com/
